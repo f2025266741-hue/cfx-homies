@@ -1,7 +1,7 @@
 import sqlite3
 import os
 
-DB_PATH = "chat.db"
+DB_PATH = "/tmp/chat.db"
 
 def init_db():
     conn = sqlite3.connect(DB_PATH)
@@ -49,8 +49,24 @@ def init_db():
     )
     ''')
     
+    # Messages table
+    cursor.execute('''
+    CREATE TABLE IF NOT EXISTS messages (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        portal TEXT NOT NULL,
+        sender TEXT NOT NULL,
+        icon TEXT,
+        content TEXT NOT NULL,
+        target_id TEXT,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+    )
+    ''')
+    
     conn.commit()
     conn.close()
+
+# Initialize DB on load since we are serverless
+init_db()
 
 def get_db_connection():
     conn = sqlite3.connect(DB_PATH)
